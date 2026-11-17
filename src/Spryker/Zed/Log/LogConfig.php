@@ -11,6 +11,9 @@ use Monolog\Logger;
 use Spryker\Shared\Log\LogConstants;
 use Spryker\Zed\Kernel\AbstractBundleConfig;
 
+/**
+ * @SuppressWarnings(PHPMD.BooleanGetMethodName)
+ */
 class LogConfig extends AbstractBundleConfig
 {
     /**
