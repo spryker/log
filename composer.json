@@ -15,6 +15,7 @@
         "spryker/symfony": "^3.0.0",
         "spryker/transfer": "^3.27.0",
         "spryker/util-network": "^1.0.0",
+        "spryker/util-sanitize": "^2.4.0",
         "spryker/web-profiler-extension": "^1.0.0"
     },
     "require-dev": {

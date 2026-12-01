@@ -7,6 +7,9 @@
 
 namespace Spryker\Shared\Log\Sanitizer;
 
+/**
+ * @deprecated Use {@link \Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface} instead.
+ */
 interface SanitizerInterface
 {
     /**

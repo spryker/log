@@ -7,102 +7,32 @@
 
 namespace Spryker\Shared\Log\Sanitizer;
 
+use Spryker\Service\Kernel\Locator;
+use Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface;
+
+/**
+ * @deprecated Use {@link \Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface::sanitizeArray()} instead.
+ */
 class Sanitizer implements SanitizerInterface
 {
     /**
-     * @var array<string>
-     */
-    protected $sanitizeKeys;
-
-    /**
-     * @var string
-     */
-    protected $sanitizedValue;
-
-    /**
      * @param array<string> $sanitizeKeys
-     * @param string $sanitizedValue
      */
-    public function __construct(array $sanitizeKeys, $sanitizedValue)
-    {
-        $this->sanitizeKeys = $sanitizeKeys;
-        $this->sanitizedValue = $sanitizedValue;
+    public function __construct(
+        protected array $sanitizeKeys,
+        protected string $sanitizedValue,
+        protected ?UtilSanitizeServiceInterface $utilSanitizeService = null,
+    ) {
     }
 
     /**
      * @param array<mixed> $data
      *
-     * @return array
+     * @return array<mixed>
      */
     public function sanitize(array $data)
     {
-        foreach ($data as $key => $value) {
-            $this->sanitizeIfAssociativeArray($data, $key, $value);
-            $this->sanitizeIfIndexedArray($data, $key, $value);
-            $this->sanitizeIfMatch($data, $key, $value);
-        }
-
-        return $data;
-    }
-
-    /**
-     * @param array<mixed> $data
-     * @param string $key
-     * @param array|string $value
-     *
-     * @return void
-     */
-    protected function sanitizeIfAssociativeArray(array &$data, $key, $value)
-    {
-        if (is_array($value) && !$this->isIndexed($value)) {
-            $data[$key] = $this->sanitize($value);
-        }
-    }
-
-    /**
-     * @param array<mixed> $data
-     * @param string $key
-     * @param array|string $value
-     *
-     * @return void
-     */
-    protected function sanitizeIfIndexedArray(array &$data, $key, $value)
-    {
-        if (is_array($value) && $this->isIndexed($value)) {
-            $data[$key] = $this->sanitizeIndexed($value);
-        }
-    }
-
-    /**
-     * @param array<mixed> $data
-     * @param string $key
-     * @param string $value
-     *
-     * @return void
-     */
-    protected function sanitizeIfMatch(array &$data, $key, $value)
-    {
-        if ($this->matches($key)) {
-            $data[$key] = $this->sanitizeValue($value, $key);
-        }
-    }
-
-    /**
-     * Indexed array can contain arrays, iterate over them and sanitize
-     *
-     * @param array<mixed> $data
-     *
-     * @return array
-     */
-    protected function sanitizeIndexed(array $data)
-    {
-        foreach ($data as $position => $innerData) {
-            if (is_array($innerData)) {
-                $data[$position] = $this->sanitize($innerData);
-            }
-        }
-
-        return $data;
+        return $this->getUtilSanitizeService()->sanitizeArray($data, $this->sanitizeKeys, $this->sanitizedValue);
     }
 
     /**
@@ -113,30 +43,16 @@ class Sanitizer implements SanitizerInterface
      */
     public function sanitizeValue($value, $key)
     {
-        if ($this->matches($key)) {
-            return $this->sanitizedValue;
+        return $this->getUtilSanitizeService()->sanitizeArrayValue($value, $key, $this->sanitizeKeys, $this->sanitizedValue);
+    }
+
+    protected function getUtilSanitizeService(): UtilSanitizeServiceInterface
+    {
+        if ($this->utilSanitizeService === null) {
+            /** @phpstan-ignore method.notFound */
+            $this->utilSanitizeService = Locator::getInstance()->utilSanitize()->service();
         }
 
-        return $value;
-    }
-
-    /**
-     * @param string $key
-     *
-     * @return bool
-     */
-    protected function matches($key)
-    {
-        return (in_array($key, $this->sanitizeKeys, true));
-    }
-
-    /**
-     * @param array<mixed> $data
-     *
-     * @return bool
-     */
-    protected function isIndexed(array $data)
-    {
-        return (array_values($data) === $data);
+        return $this->utilSanitizeService;
     }
 }
